@@ -1,0 +1,71 @@
+specVersion: v0.1.0
+package:
+  name: aerodrome1
+  version: v0.1.0
+
+imports:
+  ethereum: https://spkg.io/streamingfast/ethereum-common-v0.3.3.spkg
+  sql: https://github.com/streamingfast/substreams-sink-sql/releases/download/protodefs-v1.0.3/substreams-sink-sql-protodefs-v1.0.3.spkg
+  database_change: https://github.com/streamingfast/substreams-sink-database-changes/releases/download/v1.2.1/substreams-database-change-v1.2.1.spkg
+
+protobuf:
+  files:
+    - aerodrome.proto
+  importPaths:
+    - ./proto
+  excludePaths:
+    - sf/substreams/rpc
+    - sf/substreams/v1
+    - sf/substreams/sink
+    - google
+
+binaries:
+  default:
+    type: wasm/rust-v1
+    file: ./target/wasm32-unknown-unknown/release/aerodrome1.wasm
+
+modules:
+  - name: map_pool_created
+    kind: map
+    initialBlock: 28910584
+    inputs:
+      - source: sf.ethereum.type.v2.Block
+    output:
+      type: proto:aerodrome.PoolCreatedEvents
+
+  - name: store_pool_addresses
+    kind: store
+    initialBlock: 28910584
+    updatePolicy: set
+    valueType: string
+    inputs:
+      - map: map_pool_created
+
+  - name: map_pool_events
+    kind: map
+    initialBlock: 28910584
+    inputs:
+      - source: sf.ethereum.type.v2.Block
+      - map: map_pool_created
+      - store: store_pool_addresses # the input can construct a dependency relationship which influence the execution order of events
+    output:
+      type: proto:aerodrome.PoolEvents
+
+  - name: db_out
+    kind: map
+    initialBlock: 28910584
+    inputs:
+      - map: map_pool_events
+    output:
+      type: proto:sf.substreams.sink.database.v1.DatabaseChanges
+
+network: base-mainnet
+
+# PostgreSQL数据库输出配置
+sink:
+  module: db_out
+  type: sf.substreams.sink.sql.v1.Service
+  config:
+    engine: postgres
+    schema: "schema.sql"
+

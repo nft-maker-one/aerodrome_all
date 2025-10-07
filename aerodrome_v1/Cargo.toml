@@ -1,0 +1,79 @@
+[package]
+name = "aerodrome_v1"
+version = "0.1.0"
+edition = "2021"
+
+
+
+[lib]
+name = "aerodrome1"
+crate-type = ["cdylib"]
+
+
+# [[bin]]
+# name = "pool_out"
+# path = "src/pool_calculator.rs"
+# required-features = []
+
+[[bin]]
+name = "pool_out"
+path = "src/pool_calculator_impl.rs"
+required-features = []
+
+
+[dependencies]
+# Substreams core dependencies
+substreams = "0.5.0"
+substreams-database-change = "1.0.0"
+substreams-ethereum = "0.8.0"
+
+# Protobuf support
+prost = "0.11"
+prost-types = "0.11"
+
+# Additional dependencies
+anyhow = "1"
+chrono = { version = "0.4", features = [ "std" ], default-features = false }
+thiserror = "1.0"
+
+# Hex encoding/decoding
+hex = "0.4"
+
+# 基础依赖，无需额外的ID生成库
+
+# 流动性池计算依赖
+alloy = { version = "0.1.0", features = [
+    "contract",
+    "providers",
+    "rpc",
+    "rpc-types-eth",
+    "sol-types",
+    "transport-http",
+    "json-rpc",
+    "provider-http",
+] }
+alloy-primitives = { version = "0.7.0", features = ["serde"] }
+alloy-sol-types = { version = "0.7.0", features = ["json"] }
+
+# 用于流动性计算器的依赖（只在非WASM环境下编译）
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "chrono", "bigdecimal"] }
+tokio = { version = "1.0", features = ["full"] }
+bigdecimal = "0.3"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# 序列化
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+
+
+
+[build-dependencies]
+prost-build = "0.11"
+
+[profile.release]
+lto = true
+opt-level = 's'
+strip = "debuginfo"

@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package aerodrome;
+
+// 简化的 PoolCreated 事件，仅保留解析后的原始事件信息
+message PoolCreatedEvent {
+  string token0 = 1;
+  string token1 = 2;
+  bool stable = 3;
+  string pool = 4;
+  string pool_index = 5; // uint256 - pool存在于factory中的序号
+}
+
+// PoolCreated 事件集合
+message PoolCreatedEvents {
+  repeated PoolCreatedEvent events = 1;
+}
+
+// 简化的 Mint 事件
+message MintEvent {
+  string pool = 1;
+  string sender = 2;
+  string amount0 = 3;
+  string amount1 = 4;
+  string hash = 5;
+}
+
+// 简化的 Burn 事件
+message BurnEvent {
+  string pool = 1;
+  string sender = 2;
+  string to = 3;
+  string amount0 = 4;
+  string amount1 = 5;
+  string hash = 6;
+}
+
+// 简化的 Swap 事件
+message SwapEvent {
+  string pool = 1;
+  string sender = 2;
+  string to = 3;
+  string amount0_in = 4;
+  string amount1_in = 5;
+  string amount0_out = 6;
+  string amount1_out = 7;
+  string hash = 8;
+}
+
+// Fees 事件
+message FeesEvent {
+  string pool = 1;
+  string sender = 2;
+  string amount0 = 3;  // token0手续费数量
+  string amount1 = 4;  // token1手续费数量
+  string hash = 5;
+}
+
+// SetCustomFee 事件
+message SetCustomFeeEvent {
+  string pool = 1;
+  string fee = 2;
+  string hash = 3;
+}
+
+// SetCustomFee 事件集合
+message SetCustomFeeEvents {
+  repeated SetCustomFeeEvent events = 1;
+}
+
+// 所有池事件的集合（仅原始事件信息，无 transaction 和 log_index）
+message PoolEvents {
+  repeated PoolCreatedEvent pool_created = 1;
+  repeated MintEvent mints = 2;
+  repeated BurnEvent burns = 3;
+  repeated SwapEvent swaps = 4;
+  repeated FeesEvent fees = 5;
+  repeated SetCustomFeeEvent custom_fees = 6;
+}
